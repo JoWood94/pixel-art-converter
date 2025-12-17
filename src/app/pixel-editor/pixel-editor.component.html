@@ -1,0 +1,59 @@
+<div class="editor-container">
+    <mat-toolbar color="primary" class="toolbar">
+      <span>Pixel Art Converter</span>
+      <span class="spacer"></span>
+      <button mat-icon-button (click)="fileInput.click()">
+        <mat-icon>upload</mat-icon>
+      </button>
+      <input #fileInput type="file" (change)="onFileSelected($event)" accept=".png,.jpg,.jpeg,.heic" style="display: none;">
+    </mat-toolbar>
+  
+    <div class="content">
+      <div class="controls-panel" *ngIf="originalImage()">
+        <mat-card class="controls-card">
+          <mat-card-header>
+            <mat-card-title>Settings</mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="control-group">
+              <label>Resolution (Width: {{resolution()}}px)</label>
+              <mat-slider min="16" max="256" step="4" discrete [displayWith]="formatLabel">
+                <input matSliderThumb [(ngModel)]="resolution">
+              </mat-slider>
+            </div>
+  
+            <div class="control-group">
+              <label>Color Palette ({{colorCount()}} colors)</label>
+              <mat-slider min="2" max="64" step="1" discrete [displayWith]="formatLabel">
+                <input matSliderThumb [(ngModel)]="colorCount">
+              </mat-slider>
+            </div>
+          </mat-card-content>
+          <mat-card-actions align="end">
+             <button mat-flat-button color="accent" (click)="downloadImage()" [disabled]="!processedImage()">
+                <mat-icon>download</mat-icon>
+                Download
+             </button>
+          </mat-card-actions>
+        </mat-card>
+      </div>
+  
+      <div class="preview-panel">
+        <div class="placeholder" *ngIf="!originalImage() && !isProcessing()">
+            <mat-icon class="large-icon">image</mat-icon>
+            <p>Upload an image to start</p>
+            <button mat-raised-button color="primary" (click)="fileInput.click()">Select Image</button>
+        </div>
+
+        <div class="spinner-container" *ngIf="isProcessing()">
+            <mat-spinner></mat-spinner>
+            <p>Processing...</p>
+        </div>
+  
+        <div class="canvas-container" *ngIf="processedImage() && !isProcessing()">
+            <!-- Displaying the pixelated image with CSS scaling to make it look 'pixelated' on screen -->
+            <img [src]="processedImage()" class="pixel-art-preview">
+        </div>
+      </div>
+    </div>
+  </div>

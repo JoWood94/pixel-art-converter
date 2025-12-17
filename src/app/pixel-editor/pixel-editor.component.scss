@@ -1,0 +1,107 @@
+.editor-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  padding: 20px;
+  gap: 20px;
+  overflow: hidden;
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+}
+
+.controls-panel {
+  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+}
+
+.controls-card {
+  width: 100%;
+}
+
+.control-group {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+
+  label {
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: rgba(0,0,0,0.7);
+  }
+
+  mat-slider {
+    width: 100%;
+  }
+}
+
+.preview-panel {
+  flex: 1;
+  background: #e0e0e0; /* Checkerboard pattern or neutral bg */
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+}
+
+.placeholder {
+  text-align: center;
+  color: rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+
+  .large-icon {
+    transform: scale(3);
+    margin-bottom: 16px;
+  }
+}
+
+.spinner-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    color: rgba(0,0,0,0.6);
+}
+
+.canvas-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.pixel-art-preview {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  /* CRITICAL for pixel art look */
+  image-rendering: pixelated; 
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
