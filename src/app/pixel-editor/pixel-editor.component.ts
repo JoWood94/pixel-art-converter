@@ -34,6 +34,7 @@ export class PixelEditorComponent {
 
   // Signals for reactive state
   originalImage = signal<string | null>(null);
+  rawOriginalImage = signal<string | null>(null); // To always start from original in cropper
   processedImage = signal<string | null>(null);
 
   // Controls
@@ -130,6 +131,7 @@ export class PixelEditorComponent {
     this.isProcessing.set(true);
     try {
       const url = await this.imageService.processFile(file);
+      this.rawOriginalImage.set(url);
       this.originalImage.set(url);
     } catch (err: any) {
       console.error(err);
@@ -162,7 +164,7 @@ export class PixelEditorComponent {
   }
 
   openCropper() {
-    const currentImage = this.originalImage();
+    const currentImage = this.rawOriginalImage();
     if (!currentImage) return;
 
     const dialogRef = this.dialog.open(CropperDialogComponent, {

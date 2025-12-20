@@ -4,7 +4,7 @@
     <span>Pixel Art Converter</span>
     <span class="spacer"></span>
     <button mat-icon-button (click)="fileInput.click()">
-      <img src="assets/icons/upload.svg" class="pixel-icon" alt="Upload">
+      <img src="/assets/icons/upload.svg" class="pixel-icon" alt="Upload">
     </button>
     <input #fileInput type="file" (change)="onFileSelected($event)" accept=".png,.jpg,.jpeg,.heic"
       style="display: none;">
@@ -24,7 +24,7 @@
           <div class="gameboy-toggle-container">
             <button mat-raised-button [color]="pixelationEnabled() ? 'primary' : ''" (click)="togglePixelation()"
               class="gameboy-button">
-              <img src="assets/icons/pixel_grid.png" class="pixel-icon" alt="Pixel Mode">
+              <img src="/assets/icons/pixel_grid.png" class="pixel-icon" alt="Pixel Mode">
               Pixel Mode: {{pixelationEnabled() ? 'ON' : 'OFF'}}
             </button>
           </div>
@@ -47,7 +47,7 @@
           <div class="gameboy-toggle-container">
             <button mat-raised-button [color]="gameboyMode() ? 'primary' : ''" (click)="toggleGameboyMode()"
               class="gameboy-button">
-              <img src="assets/icons/gameboy.png" class="pixel-icon" alt="Gameboy Mode">
+              <img src="/assets/icons/gameboy.png" class="pixel-icon" alt="Gameboy Mode">
               Gameboy Mode: {{gameboyMode() ? 'ON' : 'OFF'}}
             </button>
           </div>
@@ -57,7 +57,7 @@
             <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
               <button mat-raised-button [color]="fisheyeEnabled() ? 'accent' : ''" (click)="toggleFisheye()"
                 class="gameboy-button">
-                <img src="assets/icons/fisheye.png" class="pixel-icon" alt="Fisheye Mode">
+                <img src="/assets/icons/fisheye.png" class="pixel-icon" alt="Fisheye Mode">
                 Fisheye Filter: {{fisheyeEnabled() ? 'ON' : 'OFF'}}
               </button>
             </div>
@@ -75,7 +75,7 @@
             <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
               <button mat-raised-button [color]="anaglyphEnabled() ? 'accent' : ''" (click)="toggleAnaglyph()"
                 class="gameboy-button">
-                <img src="assets/icons/3d_glasses.png" class="pixel-icon" alt="3D Mode">
+                <img src="/assets/icons/3d_glasses.png" class="pixel-icon" alt="3D Mode">
                 3D Filter: {{anaglyphEnabled() ? 'ON' : 'OFF'}}
               </button>
             </div>
@@ -90,11 +90,11 @@
 
           <div class="actions">
             <button mat-raised-button color="primary" (click)="fileInput.click()">
-              <img src="assets/icons/upload.svg" class="pixel-icon" alt="Upload"> New Image
+              <img src="/assets/icons/upload.svg" class="pixel-icon" alt="Upload"> New Image
             </button>
 
             <button mat-raised-button color="accent" (click)="openCropper()">
-              <img src="assets/icons/crop.svg" class="pixel-icon" alt="Crop"> Crop Image
+              <img src="/assets/icons/crop.svg" class="pixel-icon" alt="Crop"> Crop Image
             </button>
 
             <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*,.heic"
@@ -102,11 +102,11 @@
 
             <button mat-raised-button color="primary" (click)="downloadImage()" [disabled]="!processedImage()"
               style="background-color: var(--neon-pink) !important; color: white !important;">
-              <img src="assets/icons/download.svg" class="pixel-icon" alt="Download"> Download
+              <img src="/assets/icons/download.svg" class="pixel-icon" alt="Download"> Download
             </button>
 
             <button mat-raised-button color="warn" (click)="resetSettings()">
-              <img src="assets/icons/reset.svg" class="pixel-icon" alt="Reset"> Reset Settings
+              <img src="/assets/icons/reset.svg" class="pixel-icon" alt="Reset"> Reset Settings
             </button>
           </div>
         </mat-card-content>
@@ -118,7 +118,7 @@
 
     <div class="preview-panel">
       <div class="placeholder" *ngIf="!originalImage() && !isProcessing()">
-        <img src="assets/icons/pixel_grid.png" class="pixel-icon large-icon" alt="Placeholder">
+        <img src="/assets/icons/pixel_grid.png" class="pixel-icon large-icon" alt="Placeholder">
         <p>Upload an image to start</p>
         <button mat-raised-button color="primary" (click)="fileInput.click()">Select Image</button>
       </div>

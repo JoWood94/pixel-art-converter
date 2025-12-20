@@ -86,21 +86,48 @@ body {
 .pixel-icon {
     width: 24px;
     height: 24px;
+    min-width: 24px;
+    min-height: 24px;
     image-rendering: pixelated;
     vertical-align: middle;
-    margin-right: 8px;
     object-fit: contain;
+    display: block;
 
     &.large-icon {
         width: 64px;
         height: 64px;
+        min-width: 64px;
+        min-height: 64px;
         margin-right: 0;
         margin-bottom: 1rem;
         opacity: 0.5;
     }
 }
 
-.mat-icon-button {
+/* Button Layout Fixes */
+.mat-mdc-raised-button,
+.mat-mdc-button,
+.mat-mdc-icon-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px;
+
+    .mdc-button__label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.mat-mdc-raised-button {
+    height: 44px !important;
+    padding: 0 16px !important;
+}
+
+.mat-mdc-icon-button {
+    padding: 8px !important;
+
     .pixel-icon {
         margin-right: 0;
     }
@@ -116,4 +143,11 @@ body {
         transform: scale(1.01);
         border-color: var(--neon-yellow);
     }
+}
+
+/* Fix for broken icons showing as text/border */
+img.pixel-icon:not([src]),
+img.pixel-icon[src=""],
+img.pixel-icon[src^="/assets/icons/"]:invalid {
+    opacity: 0;
 }
