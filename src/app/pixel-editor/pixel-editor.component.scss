@@ -203,36 +203,56 @@ mat-card-title {
 @media (max-width: 1024px) {
   .content {
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
+    /* Preview top, Controls bottom */
     overflow: hidden;
+    height: calc(100vh - 64px);
+    /* Subtract toolbar height */
   }
 
   .controls-panel {
     flex: 0 0 auto;
-    /* Don't grow, take content height */
-    max-height: 40vh;
-    /* Limit height so preview always shows */
+    max-height: 45vh;
     width: 100%;
     border-right: none;
-    border-bottom: 2px solid var(--neon-green, #39ff14);
-    padding: 1rem;
+    border-top: 2px solid var(--neon-green, #39ff14);
+    padding: 1.5rem 1rem 2rem 1rem;
     overflow-y: auto;
+    background: #000;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 -10px 20px rgba(0, 0, 0, 1);
+    /* Shadow hint for scroll */
+
+    /* Scroll indicator hint */
+    &::after {
+      content: '▲ SCROLL TO SETTINGS ▲';
+      position: sticky;
+      bottom: -1rem;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 0.6rem;
+      color: var(--neon-green);
+      background: rgba(0, 0, 0, 0.8);
+      padding: 4px;
+      letter-spacing: 2px;
+      font-family: 'VT323', monospace;
+      pointer-events: none;
+      opacity: 0.6;
+    }
   }
 
   .preview-panel {
     flex: 1;
     width: 100%;
-    min-height: 60vh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: grid;
+    place-items: center;
+    /* Robust centering */
     padding: 0;
     overflow: hidden;
+    background: #050505;
     position: relative;
-    background-image:
-      linear-gradient(#1a1a1a 1px, transparent 1px),
-      linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
-    background-size: 20px 20px;
   }
 
   .canvas-container {
@@ -241,14 +261,15 @@ mat-card-title {
     display: flex;
     justify-content: center;
     align-items: center;
-    margin: 0;
-    padding: 0;
+    padding: 1rem;
+    box-sizing: border-box;
   }
 
   .pixel-art-preview {
-    margin: 0 auto;
-    display: block;
-    max-width: 95vw;
-    max-height: 85vh;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    margin: 0;
+    /* Clear any margin that might skew */
   }
 }

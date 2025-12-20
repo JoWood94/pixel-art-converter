@@ -206,7 +206,7 @@ export class PixelEditorComponent {
     this.fisheyeStrength.set(50);
     this.anaglyphEnabled.set(false);
     this.anaglyphStrength.set(50);
-    this.pixelationEnabled.set(true);
+    this.pixelationEnabled.set(false);
   }
 
   debouncedPixelate(src: string, res: number, colors: number, gbMode: boolean, fisheyeStrength: number, anStrength: number, pixEnabled: boolean) {
