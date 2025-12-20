@@ -1,13 +1,14 @@
 import { Component, Inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/material/dialog';
-import { ImageCropperComponent, ImageCroppedEvent } from 'ngx-image-cropper';
+import { ImageCropperComponent, ImageCroppedEvent, ImageTransform } from 'ngx-image-cropper';
+import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-cropper-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, MatButtonModule, ImageCropperComponent],
+  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, ImageCropperComponent],
   templateUrl: './cropper-dialog.component.html',
   styleUrls: ['./cropper-dialog.component.scss']
 })
@@ -17,6 +18,10 @@ export class CropperDialogComponent {
   maintainAspectRatio = true;
   aspectRatio = 1;
   currentRatio = '1:1';
+
+  transform: ImageTransform = {
+    translateUnit: 'px'
+  };
 
   constructor(
     public dialogRef: MatDialogRef<CropperDialogComponent>,
@@ -39,6 +44,34 @@ export class CropperDialogComponent {
   setFreeAspect() {
     this.maintainAspectRatio = false;
     this.currentRatio = 'Free';
+  }
+
+  rotateLeft() {
+    this.transform = {
+      ...this.transform,
+      rotate: (this.transform.rotate || 0) - 90
+    };
+  }
+
+  rotateRight() {
+    this.transform = {
+      ...this.transform,
+      rotate: (this.transform.rotate || 0) + 90
+    };
+  }
+
+  flipH() {
+    this.transform = {
+      ...this.transform,
+      flipH: !this.transform.flipH
+    };
+  }
+
+  flipV() {
+    this.transform = {
+      ...this.transform,
+      flipV: !this.transform.flipV
+    };
   }
 
   apply() {

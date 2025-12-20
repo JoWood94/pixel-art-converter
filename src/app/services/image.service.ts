@@ -130,6 +130,20 @@ export class ImageService {
 
     // IF PIXELATION IS DISABLED:
     if (!pixelationEnabled) {
+      if (palette) {
+        // We still want to apply the palette even in HD
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = originalWidth;
+        tempCanvas.height = originalHeight;
+        const tempCtx = tempCanvas.getContext('2d', { willReadFrequently: true });
+        if (tempCtx) {
+          tempCtx.drawImage(sourceImage, 0, 0);
+          const imgData = tempCtx.getImageData(0, 0, originalWidth, originalHeight);
+          this.applyPalette(imgData.data, palette);
+          tempCtx.putImageData(imgData, 0, 0);
+          return tempCanvas.toDataURL('image/png');
+        }
+      }
       ctx.drawImage(sourceImage, 0, 0);
       return canvas.toDataURL('image/png');
     }

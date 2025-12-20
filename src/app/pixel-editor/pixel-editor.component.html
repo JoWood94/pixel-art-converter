@@ -19,10 +19,13 @@
 
 
 
-          <div class="control-group">
-            <mat-slide-toggle [ngModel]="pixelationEnabled()" (ngModelChange)="togglePixelation()" color="primary">
-              Pixelation Effect
-            </mat-slide-toggle>
+          <!-- Pixelation Mode Toggle -->
+          <div class="gameboy-toggle-container">
+            <button mat-raised-button [color]="pixelationEnabled() ? 'primary' : ''" (click)="togglePixelation()"
+              class="gameboy-button">
+              <mat-icon>grid_view</mat-icon>
+              Pixel Mode: {{pixelationEnabled() ? 'ON' : 'OFF'}}
+            </button>
           </div>
 
           <div class="control-group" *ngIf="pixelationEnabled()">
@@ -85,22 +88,23 @@
           </div>
 
           <div class="actions">
-            <button mat-flat-button color="primary" (click)="fileInput.click()">
+            <button mat-raised-button color="primary" (click)="fileInput.click()">
               <mat-icon>upload</mat-icon> New Image
             </button>
 
-            <button mat-stroked-button (click)="openCropper()">
+            <button mat-raised-button color="accent" (click)="openCropper()">
               <mat-icon>crop</mat-icon> Crop Image
             </button>
 
             <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*,.heic"
               style="display: none;">
 
-            <button mat-flat-button color="accent" (click)="downloadImage()" [disabled]="!processedImage()">
+            <button mat-raised-button color="primary" (click)="downloadImage()" [disabled]="!processedImage()"
+              style="background-color: var(--neon-pink) !important; color: white !important;">
               <mat-icon>download</mat-icon> Download
             </button>
 
-            <button mat-button color="warn" (click)="resetSettings()">
+            <button mat-raised-button color="warn" (click)="resetSettings()">
               <mat-icon>restart_alt</mat-icon> Reset Settings
             </button>
           </div>
