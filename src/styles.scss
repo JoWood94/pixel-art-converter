@@ -81,3 +81,39 @@ body {
 .mat-mdc-progress-spinner {
     --mdc-circular-progress-active-indicator-color: var(--neon-green) !important;
 }
+
+/* Pixel Icons */
+.pixel-icon {
+    width: 24px;
+    height: 24px;
+    image-rendering: pixelated;
+    vertical-align: middle;
+    margin-right: 8px;
+    object-fit: contain;
+
+    &.large-icon {
+        width: 64px;
+        height: 64px;
+        margin-right: 0;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+}
+
+.mat-icon-button {
+    .pixel-icon {
+        margin-right: 0;
+    }
+}
+
+/* Drag and Drop styles */
+.drop-zone {
+    border: 4px dashed var(--neon-green);
+    transition: all 0.3s ease;
+
+    &.dragover {
+        background: rgba(57, 255, 20, 0.1);
+        transform: scale(1.01);
+        border-color: var(--neon-yellow);
+    }
+}

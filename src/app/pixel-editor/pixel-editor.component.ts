@@ -62,6 +62,9 @@ export class PixelEditorComponent {
   // Pixelation Toggle
   pixelationEnabled = signal<boolean>(true);
 
+  // Drag and Drop state
+  isDragging = signal<boolean>(false);
+
   // Debounce helper
   private timeoutId: any;
 
@@ -94,21 +97,45 @@ export class PixelEditorComponent {
     });
   }
 
-  async onFileSelected(event: Event) {
+  onDragOver(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(true);
+  }
+
+  onDragLeave(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(false);
+  }
+
+  onDrop(event: DragEvent) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.isDragging.set(false);
+
+    if (event.dataTransfer?.files && event.dataTransfer.files[0]) {
+      this.handleFile(event.dataTransfer.files[0]);
+    }
+  }
+
+  onFileSelected(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
-      this.isProcessing.set(true);
-      try {
-        const url = await this.imageService.processFile(input.files[0]);
-        this.originalImage.set(url);
-        // Initial process will rely on effect or manual trigger? 
-        // Effect triggers automatically because originalImage changed.
-      } catch (err: any) {
-        console.error(err);
-        alert(`Error processing file: ${err.message}`);
-      } finally {
-        this.isProcessing.set(false);
-      }
+      this.handleFile(input.files[0]);
+    }
+  }
+
+  private async handleFile(file: File) {
+    this.isProcessing.set(true);
+    try {
+      const url = await this.imageService.processFile(file);
+      this.originalImage.set(url);
+    } catch (err: any) {
+      console.error(err);
+      alert(`Error processing file: ${err.message}`);
+    } finally {
+      this.isProcessing.set(false);
     }
   }
 
@@ -164,7 +191,7 @@ export class PixelEditorComponent {
     this.pixelationEnabled.set(true);
   }
 
-  debouncedPixelate(src: string, res: number, colors: number, gbMode: boolean, fisheyeStrength: number, tpStrength: number, pixEnabled: boolean) {
+  debouncedPixelate(src: string, res: number, colors: number, gbMode: boolean, fisheyeStrength: number, anStrength: number, pixEnabled: boolean) {
     if (this.timeoutId) clearTimeout(this.timeoutId);
     this.isProcessing.set(true);
 
@@ -173,7 +200,7 @@ export class PixelEditorComponent {
         const palette = gbMode ? this.GAMEBOY_PALETTE : undefined;
         // If in Gameboy mode, we might want to force 4 colors, but the palette argument handles the colors.
         // colorCount argument is ignored by service if palette is present.
-        const result = await this.imageService.pixelate(src, res, colors, palette, fisheyeStrength, tpStrength, pixEnabled);
+        const result = await this.imageService.pixelate(src, res, colors, palette, fisheyeStrength, anStrength, pixEnabled);
         this.processedImage.set(result);
       } catch (e) {
         console.error(e);
