@@ -201,16 +201,31 @@ mat-card-title {
   background: var(--neon-green, #39ff14);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .content {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
   }
 
   .controls-panel {
+    flex: 0 0 auto;
+    /* Don't grow, take content height */
+    max-height: 40vh;
+    /* Limit height so preview always shows */
+    width: 100%;
     border-right: none;
     border-bottom: 2px solid var(--neon-green, #39ff14);
     padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .preview-panel {
+    flex: 1;
+    /* Take remaining space */
+    width: 100%;
+    height: auto;
+    /* Allow flexible height */
+    overflow: auto;
   }
 }

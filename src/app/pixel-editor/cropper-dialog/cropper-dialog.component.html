@@ -1,0 +1,22 @@
+<div class="cropper-container">
+    <h2 mat-dialog-title>Crop Image</h2>
+
+    <div class="crop-area">
+        <image-cropper [imageBase64]="data.image" [maintainAspectRatio]="maintainAspectRatio"
+            [aspectRatio]="aspectRatio" format="png" (imageCropped)="imageCropped($event)" [autoCrop]="true"
+            [hideResizeSquares]="false" [alignImage]="'center'"></image-cropper>
+    </div>
+
+    <div class="aspect-ratios">
+        <button mat-stroked-button (click)="setAspectRatio(1, 1)" [class.active]="currentRatio === '1:1'">1:1</button>
+        <button mat-stroked-button (click)="setAspectRatio(16, 9)"
+            [class.active]="currentRatio === '16:9'">16:9</button>
+        <button mat-stroked-button (click)="setAspectRatio(4, 3)" [class.active]="currentRatio === '4:3'">4:3</button>
+        <button mat-stroked-button (click)="setFreeAspect()" [class.active]="currentRatio === 'Free'">Free</button>
+    </div>
+
+    <div mat-dialog-actions align="end">
+        <button mat-button (click)="cancel()">Cancel</button>
+        <button mat-flat-button color="primary" (click)="apply()">Apply Crop</button>
+    </div>
+</div>

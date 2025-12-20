@@ -16,7 +16,16 @@
           <mat-card-title>Settings</mat-card-title>
         </mat-card-header>
         <mat-card-content>
+
+
+
           <div class="control-group">
+            <mat-slide-toggle [ngModel]="pixelationEnabled()" (ngModelChange)="togglePixelation()" color="primary">
+              Pixelation Effect
+            </mat-slide-toggle>
+          </div>
+
+          <div class="control-group" *ngIf="pixelationEnabled()">
             <label>Resolution (Width: {{resolution()}}px)</label>
             <mat-slider min="16" max="256" step="4" discrete [displayWith]="formatLabel">
               <input matSliderThumb [(ngModel)]="resolution">
@@ -57,15 +66,42 @@
             </div>
           </div>
 
+          <!-- Tiny Planet Mode -->
+          <div class="control-group">
+            <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
+              <button mat-raised-button [color]="tinyPlanetEnabled() ? 'accent' : ''" (click)="toggleTinyPlanet()"
+                class="gameboy-button">
+                <mat-icon>public</mat-icon>
+                Tiny Planet
+              </button>
+            </div>
+
+            <div *ngIf="tinyPlanetEnabled()">
+              <label>Intensity ({{tinyPlanetStrength()}})</label>
+              <mat-slider min="1" max="100" step="1" discrete [displayWith]="formatLabel">
+                <input matSliderThumb [ngModel]="tinyPlanetStrength()" (ngModelChange)="tinyPlanetStrength.set($event)">
+              </mat-slider>
+            </div>
+          </div>
+
           <div class="actions">
             <button mat-flat-button color="primary" (click)="fileInput.click()">
-              <mat-icon>upload</mat-icon> Upload Image
+              <mat-icon>upload</mat-icon> New Image
             </button>
+
+            <button mat-stroked-button (click)="openCropper()">
+              <mat-icon>crop</mat-icon> Crop Image
+            </button>
+
             <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*,.heic"
               style="display: none;">
 
             <button mat-flat-button color="accent" (click)="downloadImage()" [disabled]="!processedImage()">
               <mat-icon>download</mat-icon> Download
+            </button>
+
+            <button mat-button color="warn" (click)="resetSettings()">
+              <mat-icon>restart_alt</mat-icon> Reset Settings
             </button>
           </div>
         </mat-card-content>

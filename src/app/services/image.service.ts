@@ -79,58 +79,79 @@ export class ImageService {
    * @param targetWidth The desired width in pixels (resolution)
    * @param colorCount Number of colors to keep (approximate for K-means or palette reduction)
    * @param palette Optional fixed palette to use (array of [r,g,b] arrays)
-   * @param fisheyeStrength Strength of fisheye effect (0-100), 0 to disable
+   * @param tinyPlanetStrength Strength of tiny planet effect (0-100)
+   * @param pixelationEnabled Whether to apply pixelation/downscaling
    */
-  async pixelate(imageUrl: string, targetWidth: number, colorCount: number, palette?: number[][], fisheyeStrength: number = 0): Promise<string> {
+  async pixelate(imageUrl: string, targetWidth: number, colorCount: number, palette?: number[][], fisheyeStrength: number = 0, tinyPlanetStrength: number = 0, pixelationEnabled: boolean = true): Promise<string> {
     const img = await this.loadImage(imageUrl);
     const originalWidth = img.width;
     const originalHeight = img.height;
-    const aspectRatio = originalHeight / originalWidth;
 
-    // 1. Calculate dimensions for downscaled version (the "pixel" grid)
-    const smallWidth = targetWidth; // This effectively sets the "DPI" or pixel block size
-    const smallHeight = Math.round(smallWidth * aspectRatio);
-
-    // Create off-screen canvas for processing
+    // Create off-screen canvas for High-Res Processing (Filters)
     const canvas = document.createElement('canvas');
-    // Set canvas to ORIGINAL size because we want output to be full resolution
     canvas.width = originalWidth;
     canvas.height = originalHeight;
 
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) throw new Error('Canvas context not available');
 
-    // Disable smoothing to get sharp edges when scaling up
-    ctx.imageSmoothingEnabled = false;
+    // 1. Apply High-Res Filters (Tiny Planet, Fisheye) on the original size
+    let sourceImage: HTMLImageElement | HTMLCanvasElement = img;
 
-    // PRE-PROCESSING: Apply Fisheye to a temporary canvas of original size if enabled
-    let sourceImage: CanvasImageSource = img;
-
-    if (fisheyeStrength > 0) {
-      const fisheyeCanvas = document.createElement('canvas');
-      fisheyeCanvas.width = originalWidth;
-      fisheyeCanvas.height = originalHeight;
-      const fCtx = fisheyeCanvas.getContext('2d', { willReadFrequently: true });
-      if (fCtx) {
-        fCtx.drawImage(img, 0, 0);
-        const imgData = fCtx.getImageData(0, 0, originalWidth, originalHeight);
-        this.applyFisheye(imgData, fisheyeStrength);
-        fCtx.putImageData(imgData, 0, 0);
-        sourceImage = fisheyeCanvas;
+    // Tiny Planet
+    if (tinyPlanetStrength > 0) {
+      const tpCanvas = document.createElement('canvas');
+      tpCanvas.width = originalWidth;
+      tpCanvas.height = originalHeight;
+      const tpCtx = tpCanvas.getContext('2d', { willReadFrequently: true });
+      if (tpCtx) {
+        tpCtx.drawImage(sourceImage, 0, 0);
+        const imgData = tpCtx.getImageData(0, 0, originalWidth, originalHeight);
+        this.applyTinyPlanet(imgData, tinyPlanetStrength);
+        tpCtx.putImageData(imgData, 0, 0);
+        sourceImage = tpCanvas; // Chain the output
       }
     }
 
-    // 2. Creates a temporary small canvas for processing
+    // Fisheye
+    if (fisheyeStrength > 0) {
+      const fCanvas = document.createElement('canvas');
+      fCanvas.width = originalWidth;
+      fCanvas.height = originalHeight;
+      const fCtx = fCanvas.getContext('2d', { willReadFrequently: true });
+      if (fCtx) {
+        fCtx.drawImage(sourceImage, 0, 0);
+        const imgData = fCtx.getImageData(0, 0, originalWidth, originalHeight);
+        this.applyFisheye(imgData, fisheyeStrength);
+        fCtx.putImageData(imgData, 0, 0);
+        sourceImage = fCanvas; // Chain the output
+      }
+    }
+
+    // IF PIXELATION IS DISABLED:
+    if (!pixelationEnabled) {
+      ctx.drawImage(sourceImage, 0, 0);
+      return canvas.toDataURL('image/png');
+    }
+
+    // 2. PIXELATION LOGIC (Downscale -> Quantize -> Upscale)
+    const aspectRatio = originalHeight / originalWidth;
+    const smallWidth = targetWidth;
+    const smallHeight = Math.round(smallWidth * aspectRatio);
+
+    ctx.imageSmoothingEnabled = false;
+
+    // Small Canvas
     const smallCanvas = document.createElement('canvas');
     smallCanvas.width = smallWidth;
     smallCanvas.height = smallHeight;
     const smallCtx = smallCanvas.getContext('2d', { willReadFrequently: true });
     if (!smallCtx) throw new Error('Small Canvas context not available');
 
-    // Draw image downscaled to the small canvas
+    // Draw filtered source to small canvas
     smallCtx.drawImage(sourceImage, 0, 0, smallWidth, smallHeight);
 
-    // 3. Color Quantization on the small image (faster)
+    // Color Quantization
     const imageData = smallCtx.getImageData(0, 0, smallWidth, smallHeight);
     const data = imageData.data;
     if (palette) {
@@ -140,8 +161,7 @@ export class ImageService {
     }
     smallCtx.putImageData(imageData, 0, 0);
 
-    // 4. Draw the small processed image back onto the large canvas, scaling it up
-    // Because imageSmoothingEnabled is false, this creates the pixel art effect
+    // Draw back to large canvas
     ctx.drawImage(smallCanvas, 0, 0, smallWidth, smallHeight, 0, 0, originalWidth, originalHeight);
 
     return canvas.toDataURL('image/png');
@@ -274,6 +294,75 @@ export class ImageService {
           data[destIdx + 2] = sourceData[idx + 2];
           data[destIdx + 3] = 255;
         }
+      }
+    }
+  }
+
+  /**
+   * Applies Tiny Planet (Stereographic Projection) distortion.
+   */
+  private applyTinyPlanet(imageData: ImageData, strength: number) {
+    if (strength <= 0) return;
+
+    const width = imageData.width;
+    const height = imageData.height;
+    const data = imageData.data;
+    const sourceData = new Uint8ClampedArray(data);
+
+    const cx = width / 2;
+    const cy = height / 2;
+    const R = Math.min(cx, cy);
+
+    const zoom = 0.5 + (strength / 100);
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+
+        // Destination Polar Coords relative to center
+        const dx = x - cx;
+        const dy = y - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx); // -PI to PI
+
+        // Map Angle to Source X (0..Width)
+        let srcX = ((angle + Math.PI) / (2 * Math.PI)) * width;
+
+        // Map Radius to Source Y (Height..0)
+        const normDist = dist / R;
+
+        let srcY = height - (normDist * height / zoom);
+
+        // Wrap X, Clamp Y
+        srcX = (srcX % width + width) % width;
+
+        if (srcY < 0) srcY = 0;
+        if (srcY >= height - 1) srcY = height - 1;
+
+        const destIdx = (y * width + x) * 4;
+
+        // Bilinear Interpolation
+        const x0 = Math.floor(srcX);
+        const x1 = (x0 + 1) % width;
+        const y0 = Math.floor(srcY);
+        const y1 = Math.min(height - 1, y0 + 1);
+
+        const wx = srcX - x0;
+        const wy = srcY - y0;
+
+        const i00 = (y0 * width + x0) * 4;
+        const i10 = (y0 * width + x1) * 4;
+        const i01 = (y1 * width + x0) * 4;
+        const i11 = (y1 * width + x1) * 4;
+
+        for (let c = 0; c < 3; c++) {
+          const val =
+            (sourceData[i00 + c] * (1 - wx) * (1 - wy)) +
+            (sourceData[i10 + c] * wx * (1 - wy)) +
+            (sourceData[i01 + c] * (1 - wx) * wy) +
+            (sourceData[i11 + c] * wx * wy);
+          data[destIdx + c] = val;
+        }
+        data[destIdx + 3] = 255;
       }
     }
   }
