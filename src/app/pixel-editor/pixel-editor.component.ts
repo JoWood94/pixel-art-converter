@@ -185,6 +185,19 @@ export class PixelEditorComponent {
     });
   }
 
+  randomizeFilters() {
+    this.pixelationEnabled.set(true);
+    this.gameboyMode.set(Math.random() > 0.5);
+    this.fisheyeEnabled.set(Math.random() > 0.3);
+    this.anaglyphEnabled.set(Math.random() > 0.3);
+
+    // Randomize sliders
+    this.resolution.set(Math.floor(Math.random() * (256 - 16 + 1)) + 16);
+    this.colorCount.set(Math.floor(Math.random() * (64 - 2 + 1)) + 2);
+    this.fisheyeStrength.set(Math.floor(Math.random() * 101));
+    this.anaglyphStrength.set(Math.floor(Math.random() * 101));
+  }
+
   resetSettings() {
     this.resolution.set(64);
     this.colorCount.set(16);

@@ -89,6 +89,11 @@ export class CropperDialogComponent {
     };
   }
 
+  reset() {
+    this.transform = { translateUnit: 'px' };
+    this.setAspectRatio(1, 1);
+  }
+
   apply() {
     this.dialogRef.close(this.croppedImage);
   }

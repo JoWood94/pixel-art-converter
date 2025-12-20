@@ -1,0 +1,11 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Body -->
+  <rect x="2" y="2" width="28" height="28" fill="white" stroke="#39FF14" stroke-width="2"/>
+  
+  <!-- Dots (showing a 5 for "random" feel) -->
+  <rect x="7" y="7" width="4" height="4" fill="black"/>
+  <rect x="21" y="7" width="4" height="4" fill="black"/>
+  <rect x="14" y="14" width="4" height="4" fill="black"/>
+  <rect x="7" y="21" width="4" height="4" fill="black"/>
+  <rect x="21" y="21" width="4" height="4" fill="black"/>
+</svg>
