@@ -3,17 +3,19 @@ import { MAT_DIALOG_DATA, MatDialogRef, MatDialogModule } from '@angular/materia
 import { ImageCropperComponent, ImageCroppedEvent, ImageTransform } from 'ngx-image-cropper';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-cropper-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, ImageCropperComponent],
+  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, ImageCropperComponent],
   templateUrl: './cropper-dialog.component.html',
   styleUrls: ['./cropper-dialog.component.scss']
 })
 export class CropperDialogComponent {
 
+  loading = signal<boolean>(true);
   croppedImage: string | null | undefined = '';
   maintainAspectRatio = true;
   aspectRatio = 1;
@@ -27,6 +29,19 @@ export class CropperDialogComponent {
     public dialogRef: MatDialogRef<CropperDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { image: string }
   ) { }
+
+  imageLoaded() {
+    this.loading.set(false);
+  }
+
+  cropperReady() {
+    this.loading.set(false);
+  }
+
+  loadImageFailed() {
+    console.error('Image failed to load in cropper');
+    this.loading.set(false);
+  }
 
   imageCropped(event: ImageCroppedEvent) {
     // Current version of ngx-image-cropper returns blob or base64?

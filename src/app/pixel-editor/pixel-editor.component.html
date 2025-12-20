@@ -35,7 +35,7 @@
             </mat-slider>
           </div>
 
-          <div class="control-group">
+          <div class="control-group" *ngIf="pixelationEnabled()">
             <label>Color Palette ({{colorCount()}} colors)</label>
             <mat-slider min="2" max="64" step="1" showTickMarks discrete [displayWith]="formatLabel">
               <input matSliderThumb [ngModel]="colorCount()" (ngModelChange)="colorCount.set($event)">
@@ -47,7 +47,7 @@
             <button mat-raised-button [color]="gameboyMode() ? 'primary' : ''" (click)="toggleGameboyMode()"
               class="gameboy-button">
               <mat-icon>videogame_asset</mat-icon>
-              Gameboy Mode
+              Gameboy Mode: {{gameboyMode() ? 'ON' : 'OFF'}}
             </button>
           </div>
 
@@ -57,7 +57,7 @@
               <button mat-raised-button [color]="fisheyeEnabled() ? 'accent' : ''" (click)="toggleFisheye()"
                 class="gameboy-button">
                 <mat-icon>lens</mat-icon>
-                Fisheye Filter
+                Fisheye Filter: {{fisheyeEnabled() ? 'ON' : 'OFF'}}
               </button>
             </div>
 
@@ -75,7 +75,7 @@
               <button mat-raised-button [color]="tinyPlanetEnabled() ? 'accent' : ''" (click)="toggleTinyPlanet()"
                 class="gameboy-button">
                 <mat-icon>public</mat-icon>
-                Tiny Planet
+                Tiny Planet: {{tinyPlanetEnabled() ? 'ON' : 'OFF'}}
               </button>
             </div>
 
