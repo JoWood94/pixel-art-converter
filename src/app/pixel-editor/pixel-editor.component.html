@@ -69,20 +69,20 @@
             </div>
           </div>
 
-          <!-- Tiny Planet Mode -->
+          <!-- 3D Filter Mode -->
           <div class="control-group">
             <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
-              <button mat-raised-button [color]="tinyPlanetEnabled() ? 'accent' : ''" (click)="toggleTinyPlanet()"
+              <button mat-raised-button [color]="anaglyphEnabled() ? 'accent' : ''" (click)="toggleAnaglyph()"
                 class="gameboy-button">
-                <mat-icon>public</mat-icon>
-                Tiny Planet: {{tinyPlanetEnabled() ? 'ON' : 'OFF'}}
+                <mat-icon>3d_rotation</mat-icon>
+                3D Filter: {{anaglyphEnabled() ? 'ON' : 'OFF'}}
               </button>
             </div>
 
-            <div *ngIf="tinyPlanetEnabled()">
-              <label>Intensity ({{tinyPlanetStrength()}})</label>
+            <div *ngIf="anaglyphEnabled()">
+              <label>3D Depth ({{anaglyphStrength()}})</label>
               <mat-slider min="1" max="100" step="1" discrete [displayWith]="formatLabel">
-                <input matSliderThumb [ngModel]="tinyPlanetStrength()" (ngModelChange)="tinyPlanetStrength.set($event)">
+                <input matSliderThumb [ngModel]="anaglyphStrength()" (ngModelChange)="anaglyphStrength.set($event)">
               </mat-slider>
             </div>
           </div>

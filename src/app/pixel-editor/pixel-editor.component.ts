@@ -55,9 +55,9 @@ export class PixelEditorComponent {
   fisheyeEnabled = signal<boolean>(false);
   fisheyeStrength = signal<number>(50);
 
-  // Tiny Planet Mode
-  tinyPlanetEnabled = signal<boolean>(false);
-  tinyPlanetStrength = signal<number>(50);
+  // 3D Anaglyph Mode
+  anaglyphEnabled = signal<boolean>(false);
+  anaglyphStrength = signal<number>(50);
 
   // Pixelation Toggle
   pixelationEnabled = signal<boolean>(true);
@@ -72,8 +72,8 @@ export class PixelEditorComponent {
       const res = this.resolution();
       const colors = this.colorCount();
       const gbMode = this.gameboyMode();
-      const tpEnabled = this.tinyPlanetEnabled();
-      const tpStrength = this.tinyPlanetStrength();
+      const anEnabled = this.anaglyphEnabled();
+      const anStrength = this.anaglyphStrength();
       const pixEnabled = this.pixelationEnabled();
 
       const fisheye = this.fisheyeEnabled();
@@ -87,7 +87,7 @@ export class PixelEditorComponent {
           colors,
           gbMode,
           fisheye ? strength : 0,
-          tpEnabled ? tpStrength : 0,
+          anEnabled ? anStrength : 0,
           pixEnabled
         );
       }
@@ -126,8 +126,8 @@ export class PixelEditorComponent {
     this.fisheyeEnabled.update(v => !v);
   }
 
-  toggleTinyPlanet() {
-    this.tinyPlanetEnabled.update(v => !v);
+  toggleAnaglyph() {
+    this.anaglyphEnabled.update(v => !v);
   }
 
   togglePixelation() {
@@ -159,8 +159,8 @@ export class PixelEditorComponent {
     this.gameboyMode.set(false);
     this.fisheyeEnabled.set(false);
     this.fisheyeStrength.set(50);
-    this.tinyPlanetEnabled.set(false);
-    this.tinyPlanetStrength.set(50);
+    this.anaglyphEnabled.set(false);
+    this.anaglyphStrength.set(50);
     this.pixelationEnabled.set(true);
   }
 
