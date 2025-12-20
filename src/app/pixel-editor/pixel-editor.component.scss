@@ -3,20 +3,18 @@
   display: flex;
   flex-direction: column;
   background-color: #000000;
-  /* Ensure background is black */
+  overflow: hidden;
 }
 
-/* Toolbar adjustments are global now, but just in case */
 .toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: none;
+  position: relative;
+  z-index: 1000;
   background-image:
     linear-gradient(#1a1a1a 1px, transparent 1px),
     linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
   background-size: 20px 20px;
   border-bottom: 2px solid var(--neon-green, #39ff14);
+  height: 64px;
 
   span {
     font-family: 'VT323', monospace;
@@ -25,11 +23,34 @@
   }
 }
 
-.content {
+.sidenav-container {
   flex: 1;
-  display: grid;
-  grid-template-columns: 320px 1fr;
-  overflow: hidden;
+  background: transparent;
+}
+
+.settings-drawer {
+  width: 300px;
+  background: #000 !important;
+  border-left: 2px solid var(--neon-green, #39ff14) !important;
+
+  .controls-panel {
+    border-right: none;
+    height: 100%;
+  }
+}
+
+.main-layout {
+  display: flex;
+  height: 100%;
+  width: 100%;
+}
+
+.desktop-sidebar {
+  width: 320px;
+  flex: 0 0 320px;
+  background: #000;
+  border-right: 2px solid var(--neon-green, #39ff14);
+  overflow-y: auto;
   height: 100%;
 }
 
@@ -39,50 +60,24 @@
     linear-gradient(#1a1a1a 1px, transparent 1px),
     linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
   background-size: 20px 20px;
-  border-right: 2px solid var(--neon-green, #39ff14);
-  overflow-y: auto;
   padding: 1.5rem;
-
   display: flex;
   flex-direction: column;
 }
 
-.controls-card {
-  box-shadow: none !important;
-  background: transparent !important;
-  border: none !important;
-  /* Remove card border inside panel if we want seamless */
-  padding: 0;
-}
-
-/* Customize Card Header/Content to ensure spacing */
-mat-card-header {
-  padding-left: 0 !important;
-  margin-bottom: 1rem;
-}
-
-mat-card-title {
-  color: var(--neon-green, #39ff14);
-  font-size: 1.5rem;
-  font-family: 'VT323', monospace;
-  text-transform: uppercase;
-  text-shadow: 2px 2px 0px rgba(57, 255, 20, 0.2);
-}
-
 .preview-panel {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #111;
-  /* Slightly lighter than pure black for contrast, or grid pattern? */
+  background-color: #050505;
   background-image:
     linear-gradient(#1a1a1a 1px, transparent 1px),
     linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
   background-size: 20px 20px;
-
-  overflow: auto;
+  overflow: hidden;
   position: relative;
-  padding: 2rem;
+  padding: 1rem;
 }
 
 .canvas-container {
@@ -91,65 +86,83 @@ mat-card-title {
   align-items: center;
   width: 100%;
   height: 100%;
+  max-width: 95vw;
+  max-height: calc(100vh - 100px);
 }
 
-.pixel-art-preview,
-.placeholder img {
+.pixel-art-preview {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
   box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
-  /* Neon glow */
   border: 2px solid #333;
 }
 
-.placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  color: #444;
+/* Visibility Utilities */
+.mobile-only {
+  display: none !important;
+}
 
-  mat-icon {
-    font-size: 64px;
-    width: 64px;
-    height: 64px;
-    opacity: 0.5;
-    color: var(--neon-green, #39ff14);
+.desktop-only {
+  display: block !important;
+}
+
+@media (max-width: 1024px) {
+  .mobile-only {
+    display: inline-flex !important;
   }
 
-  p {
-    font-size: 0.8rem;
-    color: var(--neon-green, #39ff14);
+  .desktop-only {
+    display: none !important;
+  }
+
+  .preview-panel {
+    padding: 0.5rem;
+  }
+
+  .canvas-container {
+    max-height: calc(100vh - 80px);
   }
 }
 
-.spinner-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
+/* Common Styles (copied/adapted from previous) */
+.controls-card {
+  box-shadow: none !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0;
+}
+
+mat-card-header {
+  padding: 0 !important;
+  margin-bottom: 1rem;
+}
+
+mat-card-title {
   color: var(--neon-green, #39ff14);
+  font-size: 1.5rem;
+  font-family: 'VT323', monospace;
+  text-transform: uppercase;
 }
 
 .control-group {
-  margin-bottom: 1.5rem; // Standardized group spacing
+  margin-bottom: 1.2rem;
   display: flex;
   flex-direction: column;
 
   label {
-    font-weight: normal;
     font-size: 0.7rem;
     margin-bottom: 0.5rem;
     color: var(--neon-green, #39ff14);
     text-transform: uppercase;
     letter-spacing: 1px;
+    font-family: 'VT323', monospace;
   }
 }
 
 .gameboy-toggle-container {
-  margin-bottom: 0.75rem; // Standardized button gap
+  margin-bottom: 0.75rem;
   display: flex;
   justify-content: center;
 }
@@ -164,112 +177,55 @@ mat-card-title {
 .actions {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem; // Match .gameboy-toggle-container margin
-  margin-top: 2rem;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
 
   .mat-mdc-raised-button {
     width: 100%;
   }
 
-  // Specific overrides for "Upload" and "Download" buttons if needed,
-  // but keeping height/font standardized via global styles.
-
-  // Custom button colors for this specific view
   .mat-mdc-raised-button.mat-primary:first-of-type {
     --mdc-protected-button-container-color: var(--neon-yellow) !important;
     --mdc-protected-button-label-text-color: black !important;
   }
 }
 
-/* Custom Scrollbar for Webkit */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  color: var(--neon-green);
+  font-family: 'VT323', monospace;
+
+  img {
+    max-width: 120px;
+    opacity: 0.5;
+  }
 }
 
-::-webkit-scrollbar-track {
+.spinner-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  color: var(--neon-green);
+  font-family: 'VT323', monospace;
+}
+
+/* Custom Scrollbar for Settings */
+.controls-panel::-webkit-scrollbar,
+.desktop-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.controls-panel::-webkit-scrollbar-track,
+.desktop-sidebar::-webkit-scrollbar-track {
   background: #000;
 }
 
-::-webkit-scrollbar-thumb {
+.controls-panel::-webkit-scrollbar-thumb,
+.desktop-sidebar::-webkit-scrollbar-thumb {
   background: #333;
-  border: 1px solid var(--neon-green, #39ff14);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--neon-green, #39ff14);
-}
-
-@media (max-width: 1024px) {
-  .content {
-    display: flex;
-    flex-direction: column-reverse;
-    /* Preview top, Controls bottom */
-    overflow: hidden;
-    height: calc(100vh - 64px);
-    /* Subtract toolbar height */
-  }
-
-  .controls-panel {
-    flex: 0 0 auto;
-    max-height: 45vh;
-    width: 100%;
-    border-right: none;
-    border-top: 2px solid var(--neon-green, #39ff14);
-    padding: 1.5rem 1rem 2rem 1rem;
-    overflow-y: auto;
-    background: #000;
-    position: relative;
-    z-index: 10;
-    box-shadow: 0 -10px 20px rgba(0, 0, 0, 1);
-    /* Shadow hint for scroll */
-
-    /* Scroll indicator hint */
-    &::after {
-      content: '▲ SCROLL TO SETTINGS ▲';
-      position: sticky;
-      bottom: -1rem;
-      left: 0;
-      right: 0;
-      text-align: center;
-      font-size: 0.6rem;
-      color: var(--neon-green);
-      background: rgba(0, 0, 0, 0.8);
-      padding: 4px;
-      letter-spacing: 2px;
-      font-family: 'VT323', monospace;
-      pointer-events: none;
-      opacity: 0.6;
-    }
-  }
-
-  .preview-panel {
-    flex: 1;
-    width: 100%;
-    display: grid;
-    place-items: center;
-    /* Robust centering */
-    padding: 0;
-    overflow: hidden;
-    background: #050505;
-    position: relative;
-  }
-
-  .canvas-container {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 1rem;
-    box-sizing: border-box;
-  }
-
-  .pixel-art-preview {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    margin: 0;
-    /* Clear any margin that might skew */
-  }
+  border: 1px solid var(--neon-green);
 }

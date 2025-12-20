@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSidenavModule } from '@angular/material/sidenav';
 import { FormsModule } from '@angular/forms';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
@@ -25,7 +26,8 @@ import { CropperDialogComponent } from './cropper-dialog/cropper-dialog.componen
     MatProgressSpinnerModule,
     FormsModule,
     MatSlideToggleModule,
-    MatDialogModule
+    MatDialogModule,
+    MatSidenavModule
   ],
   templateUrl: './pixel-editor.component.html',
   styleUrl: './pixel-editor.component.scss'
@@ -60,8 +62,11 @@ export class PixelEditorComponent {
   anaglyphEnabled = signal<boolean>(false);
   anaglyphStrength = signal<number>(50);
 
+  glitchEnabled = signal<boolean>(false);
+  glitchIntensity = signal<number>(30);
+
   // Pixelation Toggle
-  pixelationEnabled = signal<boolean>(true);
+  pixelationEnabled = signal<boolean>(false);
 
   // Drag and Drop state
   isDragging = signal<boolean>(false);
@@ -69,19 +74,22 @@ export class PixelEditorComponent {
   // Debounce helper
   private timeoutId: any;
 
+  // Computed signall for all pixelation parameters
+  pixelationParams = computed<[string | null, number, number, boolean, number, number, number, boolean]>(() => [
+    this.originalImage(),
+    this.resolution(),
+    this.colorCount(),
+    this.gameboyMode(),
+    this.fisheyeEnabled() ? this.fisheyeStrength() : 0,
+    this.anaglyphEnabled() ? this.anaglyphStrength() : 0,
+    this.glitchEnabled() ? this.glitchIntensity() : 0,
+    this.pixelationEnabled()
+  ]);
+
   constructor(private imageService: ImageService, private dialog: MatDialog) {
     // React to changes in controls to re-process image
     effect(() => {
-      const src = this.originalImage();
-      const res = this.resolution();
-      const colors = this.colorCount();
-      const gbMode = this.gameboyMode();
-      const anEnabled = this.anaglyphEnabled();
-      const anStrength = this.anaglyphStrength();
-      const pixEnabled = this.pixelationEnabled();
-
-      const fisheye = this.fisheyeEnabled();
-      const strength = this.fisheyeStrength();
+      const [src, res, colors, gbMode, fisheyeStrength, anStrength, glitchStrength, pixEnabled] = this.pixelationParams();
 
       if (src) {
         // Debounce handles the frequency
@@ -90,8 +98,9 @@ export class PixelEditorComponent {
           res,
           colors,
           gbMode,
-          fisheye ? strength : 0,
-          anEnabled ? anStrength : 0,
+          fisheyeStrength,
+          anStrength,
+          glitchStrength,
           pixEnabled
         );
       }
@@ -138,7 +147,7 @@ export class PixelEditorComponent {
       this.originalImage.set(url);
     } catch (err: any) {
       console.error(err);
-      alert(`Error processing file: ${err.message}`);
+      alert(`Error processing file: ${err.message} `);
     } finally {
       this.isProcessing.set(false);
     }
@@ -160,6 +169,10 @@ export class PixelEditorComponent {
 
   toggleAnaglyph() {
     this.anaglyphEnabled.update(v => !v);
+  }
+
+  toggleGlitch() {
+    this.glitchEnabled.update(v => !v);
   }
 
   togglePixelation() {
@@ -190,12 +203,14 @@ export class PixelEditorComponent {
     this.gameboyMode.set(Math.random() > 0.5);
     this.fisheyeEnabled.set(Math.random() > 0.3);
     this.anaglyphEnabled.set(Math.random() > 0.3);
+    this.glitchEnabled.set(Math.random() > 0.3);
 
     // Randomize sliders
     this.resolution.set(Math.floor(Math.random() * (256 - 16 + 1)) + 16);
     this.colorCount.set(Math.floor(Math.random() * (64 - 2 + 1)) + 2);
     this.fisheyeStrength.set(Math.floor(Math.random() * 101));
     this.anaglyphStrength.set(Math.floor(Math.random() * 101));
+    this.glitchIntensity.set(Math.floor(Math.random() * 101));
   }
 
   resetSettings() {
@@ -206,10 +221,12 @@ export class PixelEditorComponent {
     this.fisheyeStrength.set(50);
     this.anaglyphEnabled.set(false);
     this.anaglyphStrength.set(50);
+    this.glitchEnabled.set(false);
+    this.glitchIntensity.set(30);
     this.pixelationEnabled.set(false);
   }
 
-  debouncedPixelate(src: string, res: number, colors: number, gbMode: boolean, fisheyeStrength: number, anStrength: number, pixEnabled: boolean) {
+  debouncedPixelate(src: string, res: number, colors: number, gbMode: boolean, fisheyeStrength: number, anStrength: number, glitchStrength: number, pixEnabled: boolean) {
     if (this.timeoutId) clearTimeout(this.timeoutId);
     this.isProcessing.set(true);
 
@@ -218,7 +235,16 @@ export class PixelEditorComponent {
         const palette = gbMode ? this.GAMEBOY_PALETTE : undefined;
         // If in Gameboy mode, we might want to force 4 colors, but the palette argument handles the colors.
         // colorCount argument is ignored by service if palette is present.
-        const result = await this.imageService.pixelate(src, res, colors, palette, fisheyeStrength, anStrength, pixEnabled);
+        const result = await this.imageService.pixelate(
+          src,
+          res,
+          colors,
+          palette,
+          fisheyeStrength,
+          anStrength,
+          this.glitchEnabled() ? glitchStrength : 0,
+          pixEnabled
+        );
         this.processedImage.set(result);
       } catch (e) {
         console.error(e);
@@ -239,6 +265,6 @@ export class PixelEditorComponent {
   }
 
   formatLabel(value: number): string {
-    return `${value}`;
+    return `${value} `;
   }
 }

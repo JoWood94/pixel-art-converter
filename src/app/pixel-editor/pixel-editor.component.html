@@ -9,6 +9,9 @@
   </div>
 
   <mat-toolbar color="primary" class="toolbar">
+    <button mat-icon-button class="mobile-only" (click)="drawer.toggle()">
+      <img src="assets/icons/menu.svg" class="pixel-icon" alt="Menu">
+    </button>
     <span>Pixel Art Converter</span>
     <span class="spacer"></span>
     <button mat-icon-button (click)="fileInput.click()">
@@ -18,133 +21,158 @@
       style="display: none;">
   </mat-toolbar>
 
-  <div class="content">
-    <div class="controls-panel" *ngIf="originalImage()">
-      <mat-card class="controls-card">
-        <mat-card-header>
-          <mat-card-title>Settings</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
+  <mat-sidenav-container class="sidenav-container">
+    <mat-sidenav #drawer mode="over" position="end" class="settings-drawer">
+      <ng-container *ngTemplateOutlet="controlsTemplate"></ng-container>
+    </mat-sidenav>
 
+    <mat-sidenav-content class="sidenav-content">
+      <div class="main-layout">
+        <!-- Desktop sidebar -->
+        <aside class="desktop-sidebar desktop-only" *ngIf="originalImage()">
+          <ng-container *ngTemplateOutlet="controlsTemplate"></ng-container>
+        </aside>
 
-
-          <!-- Pixelation Mode Toggle -->
-          <div class="gameboy-toggle-container">
-            <button mat-raised-button [color]="pixelationEnabled() ? 'primary' : ''"
-              [class.button-off]="!pixelationEnabled()" (click)="togglePixelation()" class="gameboy-button">
-              <img src="assets/icons/pixel_grid.png" class="pixel-icon" alt="Pixel Mode">
-              Pixel Mode: {{pixelationEnabled() ? 'ON' : 'OFF'}}
-            </button>
+        <main class="preview-panel">
+          <div class="placeholder" *ngIf="!originalImage() && !isProcessing()">
+            <img src="assets/icons/pixel_grid.png" class="pixel-icon large-icon" alt="Placeholder">
+            <p>Upload an image to start</p>
+            <button mat-raised-button color="primary" (click)="fileInput.click()">Select Image</button>
           </div>
 
-          <div class="control-group" *ngIf="pixelationEnabled()">
-            <label>Resolution (Width: {{resolution()}}px)</label>
-            <mat-slider min="16" max="256" step="4" discrete [displayWith]="formatLabel">
-              <input matSliderThumb [(ngModel)]="resolution">
-            </mat-slider>
+          <div class="spinner-container" *ngIf="isProcessing()">
+            <mat-spinner></mat-spinner>
+            <p>Processing...</p>
           </div>
 
-          <div class="control-group" *ngIf="pixelationEnabled()">
-            <label>Color Palette ({{colorCount()}} colors)</label>
-            <mat-slider min="2" max="64" step="1" showTickMarks discrete [displayWith]="formatLabel">
-              <input matSliderThumb [ngModel]="colorCount()" (ngModelChange)="colorCount.set($event)">
-            </mat-slider>
+          <div class="canvas-container" *ngIf="processedImage() && !isProcessing()">
+            <img [src]="processedImage()" class="pixel-art-preview">
           </div>
-
-          <!-- Gameboy Mode Toggle -->
-          <div class="gameboy-toggle-container">
-            <button mat-raised-button [color]="gameboyMode() ? 'primary' : ''" [class.button-off]="!gameboyMode()"
-              (click)="toggleGameboyMode()" class="gameboy-button">
-              <img src="assets/icons/gameboy.png" class="pixel-icon" alt="Gameboy Mode">
-              Gameboy Mode: {{gameboyMode() ? 'ON' : 'OFF'}}
-            </button>
-          </div>
-
-          <!-- Fisheye Mode -->
-          <div class="control-group">
-            <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
-              <button mat-raised-button [color]="fisheyeEnabled() ? 'accent' : ''"
-                [class.button-off]="!fisheyeEnabled()" (click)="toggleFisheye()" class="gameboy-button">
-                <img src="assets/icons/fisheye.png" class="pixel-icon" alt="Fisheye Mode">
-                Fisheye Filter: {{fisheyeEnabled() ? 'ON' : 'OFF'}}
-              </button>
-            </div>
-
-            <div *ngIf="fisheyeEnabled()">
-              <label>Intensity ({{fisheyeStrength()}})</label>
-              <mat-slider min="1" max="100" step="1" discrete [displayWith]="formatLabel">
-                <input matSliderThumb [ngModel]="fisheyeStrength()" (ngModelChange)="fisheyeStrength.set($event)">
-              </mat-slider>
-            </div>
-          </div>
-
-          <!-- 3D Filter Mode -->
-          <div class="control-group">
-            <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
-              <button mat-raised-button [color]="anaglyphEnabled() ? 'accent' : ''"
-                [class.button-off]="!anaglyphEnabled()" (click)="toggleAnaglyph()" class="gameboy-button">
-                <img src="assets/icons/3d_glasses.png" class="pixel-icon" alt="3D Mode">
-                3D Filter: {{anaglyphEnabled() ? 'ON' : 'OFF'}}
-              </button>
-            </div>
-
-            <div *ngIf="anaglyphEnabled()">
-              <label>3D Depth ({{anaglyphStrength()}})</label>
-              <mat-slider min="1" max="100" step="1" discrete [displayWith]="formatLabel">
-                <input matSliderThumb [ngModel]="anaglyphStrength()" (ngModelChange)="anaglyphStrength.set($event)">
-              </mat-slider>
-            </div>
-          </div>
-
-          <div class="actions">
-            <button mat-raised-button color="primary" (click)="fileInput.click()">
-              <img src="assets/icons/upload.svg" class="pixel-icon" alt="Upload"> New Image
-            </button>
-
-            <button mat-raised-button color="accent" (click)="openCropper()">
-              <img src="assets/icons/crop.svg" class="pixel-icon" alt="Crop"> Crop Image
-            </button>
-
-            <input #fileInput type="file" (change)="onFileSelected($event)" accept="image/*,.heic"
-              style="display: none;">
-
-            <button mat-raised-button color="primary" (click)="downloadImage()" [disabled]="!processedImage()"
-              style="background-color: var(--neon-pink) !important; color: white !important;">
-              <img src="assets/icons/download.svg" class="pixel-icon" alt="Download"> Download
-            </button>
-
-            <button mat-raised-button color="accent" (click)="randomizeFilters()"
-              style="background-color: var(--neon-green) !important; color: black !important;">
-              <img src="assets/icons/dice.svg" class="pixel-icon" alt="Random"> Randomize
-            </button>
-
-            <button mat-raised-button color="warn" (click)="resetSettings()">
-              <img src="assets/icons/reset.svg" class="pixel-icon" alt="Reset"> Reset Settings
-            </button>
-          </div>
-        </mat-card-content>
-        <mat-card-actions align="end">
-
-        </mat-card-actions>
-      </mat-card>
-    </div>
-
-    <div class="preview-panel">
-      <div class="placeholder" *ngIf="!originalImage() && !isProcessing()">
-        <img src="assets/icons/pixel_grid.png" class="pixel-icon large-icon" alt="Placeholder">
-        <p>Upload an image to start</p>
-        <button mat-raised-button color="primary" (click)="fileInput.click()">Select Image</button>
+        </main>
       </div>
-
-      <div class="spinner-container" *ngIf="isProcessing()">
-        <mat-spinner></mat-spinner>
-        <p>Processing...</p>
-      </div>
-
-      <div class="canvas-container" *ngIf="processedImage() && !isProcessing()">
-        <!-- Displaying the pixelated image with CSS scaling to make it look 'pixelated' on screen -->
-        <img [src]="processedImage()" class="pixel-art-preview">
-      </div>
-    </div>
-  </div>
+    </mat-sidenav-content>
+  </mat-sidenav-container>
 </div>
+
+<!-- Template for controls to avoid duplication -->
+<ng-template #controlsTemplate>
+  <div class="controls-panel" *ngIf="originalImage()">
+    <mat-card class="controls-card">
+      <mat-card-header>
+        <mat-card-title>Settings</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+
+        <!-- Pixelation Mode Toggle -->
+        <div class="gameboy-toggle-container">
+          <button mat-raised-button [color]="pixelationEnabled() ? 'primary' : ''"
+            [class.button-off]="!pixelationEnabled()" (click)="togglePixelation()" class="gameboy-button">
+            <img src="assets/icons/pixel_grid.png" class="pixel-icon" alt="Pixel Mode">
+            Pixel Mode: {{pixelationEnabled() ? 'ON' : 'OFF'}}
+          </button>
+        </div>
+
+        <div class="control-group" *ngIf="pixelationEnabled()">
+          <label>Resolution (Width: {{resolution()}}px)</label>
+          <mat-slider min="16" max="256" step="4" discrete [displayWith]="formatLabel">
+            <input matSliderThumb [(ngModel)]="resolution">
+          </mat-slider>
+        </div>
+
+        <div class="control-group" *ngIf="pixelationEnabled()">
+          <label>Color Palette ({{colorCount()}} colors)</label>
+          <mat-slider min="2" max="64" step="1" showTickMarks discrete [displayWith]="formatLabel">
+            <input matSliderThumb [ngModel]="colorCount()" (ngModelChange)="colorCount.set($event)">
+          </mat-slider>
+        </div>
+
+        <!-- Gameboy Mode Toggle -->
+        <div class="gameboy-toggle-container">
+          <button mat-raised-button [color]="gameboyMode() ? 'primary' : ''" [class.button-off]="!gameboyMode()"
+            (click)="toggleGameboyMode()" class="gameboy-button">
+            <img src="assets/icons/gameboy.png" class="pixel-icon" alt="Gameboy Mode">
+            Gameboy Mode: {{gameboyMode() ? 'ON' : 'OFF'}}
+          </button>
+        </div>
+
+        <!-- Fisheye Mode -->
+        <div class="control-group">
+          <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
+            <button mat-raised-button [color]="fisheyeEnabled() ? 'accent' : ''" [class.button-off]="!fisheyeEnabled()"
+              (click)="toggleFisheye()" class="gameboy-button">
+              <img src="assets/icons/fisheye.png" class="pixel-icon" alt="Fisheye Mode">
+              Fisheye Filter: {{fisheyeEnabled() ? 'ON' : 'OFF'}}
+            </button>
+          </div>
+
+          <div *ngIf="fisheyeEnabled()">
+            <label>Intensity ({{fisheyeStrength()}})</label>
+            <mat-slider min="1" max="100" step="1" discrete [displayWith]="formatLabel">
+              <input matSliderThumb [ngModel]="fisheyeStrength()" (ngModelChange)="fisheyeStrength.set($event)">
+            </mat-slider>
+          </div>
+        </div>
+
+        <!-- 3D Filter Mode -->
+        <div class="control-group">
+          <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
+            <button mat-raised-button [color]="anaglyphEnabled() ? 'accent' : ''"
+              [class.button-off]="!anaglyphEnabled()" (click)="toggleAnaglyph()" class="gameboy-button">
+              <img src="assets/icons/3d_glasses.png" class="pixel-icon" alt="3D Mode">
+              3D Filter: {{anaglyphEnabled() ? 'ON' : 'OFF'}}
+            </button>
+          </div>
+
+          <div *ngIf="anaglyphEnabled()">
+            <label>3D Depth ({{anaglyphStrength()}})</label>
+            <mat-slider min="1" max="100" step="1" discrete [displayWith]="formatLabel">
+              <input matSliderThumb [ngModel]="anaglyphStrength()" (ngModelChange)="anaglyphStrength.set($event)">
+            </mat-slider>
+          </div>
+        </div>
+
+        <!-- Glitch Filter Mode -->
+        <div class="control-group">
+          <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
+            <button mat-raised-button [color]="glitchEnabled() ? 'accent' : ''" [class.button-off]="!glitchEnabled()"
+              (click)="toggleGlitch()" class="gameboy-button">
+              <img src="assets/icons/glitch.svg" class="pixel-icon" alt="Glitch Mode">
+              Glitch Filter: {{glitchEnabled() ? 'ON' : 'OFF'}}
+            </button>
+          </div>
+
+          <div *ngIf="glitchEnabled()">
+            <label>Glitch Intensity ({{glitchIntensity()}})</label>
+            <mat-slider min="1" max="100" step="1" discrete [displayWith]="formatLabel">
+              <input matSliderThumb [ngModel]="glitchIntensity()" (ngModelChange)="glitchIntensity.set($event)">
+            </mat-slider>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button mat-raised-button color="primary" (click)="fileInput.click()">
+            <img src="assets/icons/upload.svg" class="pixel-icon" alt="Upload"> New Image
+          </button>
+
+          <button mat-raised-button color="accent" (click)="openCropper()">
+            <img src="assets/icons/crop.svg" class="pixel-icon" alt="Crop"> Crop Image
+          </button>
+
+          <button mat-raised-button color="primary" (click)="downloadImage()" [disabled]="!processedImage()"
+            style="background-color: var(--neon-pink) !important; color: white !important;">
+            <img src="assets/icons/download.svg" class="pixel-icon" alt="Download"> Download
+          </button>
+
+          <button mat-raised-button color="accent" (click)="randomizeFilters()"
+            style="background-color: var(--neon-green) !important; color: black !important;">
+            <img src="assets/icons/dice.svg" class="pixel-icon" alt="Random"> Randomize
+          </button>
+
+          <button mat-raised-button color="warn" (click)="resetSettings()">
+            <img src="assets/icons/reset.svg" class="pixel-icon" alt="Reset"> Reset Settings
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</ng-template>
