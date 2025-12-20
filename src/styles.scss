@@ -1,4 +1,78 @@
 /* You can add global styles to this file, and also import other style files */
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+html,
+body {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: 'Press Start 2P', cursive;
+    background-color: #000000;
+    color: #39ff14;
+    /* Neon Green */
+}
+
+/* Custom Theme Overrides */
+:root {
+    --neon-green: #39ff14;
+    --neon-yellow: #ccff00;
+    /* Acid/Electric Lime Yellow */
+    --neon-pink: #ff00ff;
+    /* Pure Magenta/Fuchsia */
+    --dark-bg: #000000;
+    --dark-surface: #121212;
+    --dark-border: #333333;
+}
+
+/* Material Overrides for Neon Look */
+.mat-toolbar.mat-primary {
+    background: var(--dark-bg) !important;
+    color: var(--neon-green) !important;
+    border-bottom: 2px solid var(--neon-green);
+    font-family: 'Press Start 2P', cursive !important;
+}
+
+.mat-mdc-raised-button.mat-primary {
+    --mdc-protected-button-container-color: var(--neon-green) !important;
+    --mdc-protected-button-label-text-color: black !important;
+    font-family: 'Press Start 2P', cursive !important;
+    border-radius: 0 !important;
+    /* Retro look */
+}
+
+.mat-mdc-raised-button.mat-accent {
+    --mdc-protected-button-container-color: #ff00ff !important;
+    /* Magenta for contrast/accent */
+    --mdc-protected-button-label-text-color: white !important;
+    font-family: 'Press Start 2P', cursive !important;
+    border-radius: 0 !important;
+}
+
+.mat-mdc-button-base {
+    font-family: 'Press Start 2P', cursive !important;
+    border-radius: 0 !important;
+}
+
+/* Slider Overrides */
+.mat-mdc-slider {
+    --mdc-slider-handle-color: var(--neon-green) !important;
+    --mdc-slider-focus-handle-color: var(--neon-green) !important;
+    --mdc-slider-hover-handle-color: var(--neon-green) !important;
+    --mdc-slider-active-track-color: var(--neon-green) !important;
+    --mdc-slider-inactive-track-color: #333 !important;
+    --mdc-slider-handle-elevation: 0;
+}
+
+/* Card Overrides */
+.mat-mdc-card {
+    --mdc-elevated-card-container-color: var(--dark-surface) !important;
+    color: var(--neon-green) !important;
+    border: 1px solid var(--neon-green);
+    border-radius: 0 !important;
+}
+
+/* Spinner */
+.mat-mdc-progress-spinner {
+    --mdc-circular-progress-active-indicator-color: var(--neon-green) !important;
+}

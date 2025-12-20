@@ -37,6 +37,19 @@ export class PixelEditorComponent {
 
   isProcessing = signal<boolean>(false);
 
+  // Gameboy Mode
+  gameboyMode = signal<boolean>(false);
+  readonly GAMEBOY_PALETTE = [
+    [15, 56, 15],   // Darkest Green
+    [48, 98, 48],   // Dark Green
+    [139, 172, 15], // Light Green
+    [155, 188, 15]  // Lightest Green
+  ];
+
+  // Fisheye Mode
+  fisheyeEnabled = signal<boolean>(false);
+  fisheyeStrength = signal<number>(50);
+
   // Debounce helper
   private timeoutId: any;
 
@@ -46,9 +59,13 @@ export class PixelEditorComponent {
       const src = this.originalImage();
       const res = this.resolution();
       const colors = this.colorCount();
+      const gbMode = this.gameboyMode();
+      const fisheye = this.fisheyeEnabled();
+      const strength = this.fisheyeStrength();
 
       if (src) {
-        this.debouncedPixelate(src, res, colors);
+        // Debounce handles the frequency
+        this.debouncedPixelate(src, res, colors, gbMode, fisheye ? strength : 0);
       }
     });
   }
@@ -71,13 +88,30 @@ export class PixelEditorComponent {
     }
   }
 
-  debouncedPixelate(src: string, res: number, colors: number) {
+  toggleGameboyMode() {
+    this.gameboyMode.update(v => {
+      const newValue = !v;
+      if (newValue) {
+        this.resolution.set(160);
+      }
+      return newValue;
+    });
+  }
+
+  toggleFisheye() {
+    this.fisheyeEnabled.update(v => !v);
+  }
+
+  debouncedPixelate(src: string, res: number, colors: number, gbMode: boolean, fisheyeStrength: number) {
     if (this.timeoutId) clearTimeout(this.timeoutId);
     this.isProcessing.set(true);
 
     this.timeoutId = setTimeout(async () => {
       try {
-        const result = await this.imageService.pixelate(src, res, colors);
+        const palette = gbMode ? this.GAMEBOY_PALETTE : undefined;
+        // If in Gameboy mode, we might want to force 4 colors, but the palette argument handles the colors.
+        // colorCount argument is ignored by service if palette is present.
+        const result = await this.imageService.pixelate(src, res, colors, palette, fisheyeStrength);
         this.processedImage.set(result);
       } catch (e) {
         console.error(e);

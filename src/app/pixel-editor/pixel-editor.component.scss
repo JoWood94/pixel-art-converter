@@ -1,107 +1,216 @@
 .editor-container {
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  height: 100vh;
-  background-color: #f5f5f5;
+  background-color: #000000;
+  /* Ensure background is black */
 }
 
+/* Toolbar adjustments are global now, but just in case */
 .toolbar {
   position: sticky;
   top: 0;
-  z-index: 1000;
-}
-
-.spacer {
-  flex: 1 1 auto;
+  z-index: 100;
+  box-shadow: none;
+  /* Flat retro style */
 }
 
 .content {
-  display: flex;
   flex: 1;
-  padding: 20px;
-  gap: 20px;
+  display: grid;
+  grid-template-columns: 320px 1fr;
   overflow: hidden;
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    overflow-y: auto;
-  }
+  height: 100%;
 }
 
 .controls-panel {
-  flex: 0 0 300px;
+  background: #000000;
+  border-right: 2px solid var(--neon-green, #39ff14);
+  overflow-y: auto;
+  padding: 1.5rem;
+
   display: flex;
   flex-direction: column;
 }
 
 .controls-card {
-  width: 100%;
+  box-shadow: none !important;
+  background: transparent !important;
+  border: none !important;
+  /* Remove card border inside panel if we want seamless */
+  padding: 0;
 }
 
-.control-group {
-  margin-bottom: 20px;
-  display: flex;
-  flex-direction: column;
+/* Customize Card Header/Content to ensure spacing */
+mat-card-header {
+  padding-left: 0 !important;
+  margin-bottom: 1rem;
+}
 
-  label {
-    margin-bottom: 8px;
-    font-weight: 500;
-    color: rgba(0,0,0,0.7);
-  }
-
-  mat-slider {
-    width: 100%;
-  }
+mat-card-title {
+  color: var(--neon-green, #39ff14);
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0px rgba(57, 255, 20, 0.2);
 }
 
 .preview-panel {
-  flex: 1;
-  background: #e0e0e0; /* Checkerboard pattern or neutral bg */
-  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  background-color: #111;
+  /* Slightly lighter than pure black for contrast, or grid pattern? */
+  background-image:
+    linear-gradient(#1a1a1a 1px, transparent 1px),
+    linear-gradient(90deg, #1a1a1a 1px, transparent 1px);
+  background-size: 20px 20px;
+
+  overflow: auto;
   position: relative;
-  box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+  padding: 2rem;
+}
+
+.canvas-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+
+.pixel-art-preview,
+.placeholder img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  box-shadow: 0 0 20px rgba(57, 255, 20, 0.2);
+  /* Neon glow */
+  border: 2px solid #333;
 }
 
 .placeholder {
-  text-align: center;
-  color: rgba(0,0,0,0.5);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 1rem;
+  color: #444;
 
-  .large-icon {
-    transform: scale(3);
-    margin-bottom: 16px;
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    opacity: 0.5;
+    color: var(--neon-green, #39ff14);
+  }
+
+  p {
+    font-size: 0.8rem;
+    color: var(--neon-green, #39ff14);
   }
 }
 
 .spinner-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    color: rgba(0,0,0,0.6);
-}
-
-.canvas-container {
-  width: 100%;
-  height: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
+  gap: 1rem;
+  color: var(--neon-green, #39ff14);
 }
 
-.pixel-art-preview {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
-  /* CRITICAL for pixel art look */
-  image-rendering: pixelated; 
-  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+.control-group {
+  margin-bottom: 2rem;
+  display: flex;
+  flex-direction: column;
+
+  label {
+    font-weight: normal;
+    font-size: 0.7rem;
+    margin-bottom: 0.8rem;
+    color: var(--neon-green, #39ff14);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+}
+
+.gameboy-toggle-container {
+  margin: 1.5rem 0;
+  display: flex;
+  justify-content: center;
+}
+
+.gameboy-button {
+  width: 100%;
+  padding: 8px 0;
+  font-size: 0.8rem !important;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 2rem;
+
+  button {
+    height: 48px;
+    font-size: 0.8rem !important;
+    text-transform: uppercase;
+  }
+
+  // Upload Button (Primary in HTML, but we override here)
+  button:first-of-type {
+    --mdc-filled-button-container-color: var(--neon-yellow) !important;
+    --mdc-filled-button-label-text-color: black !important;
+    background-color: var(--neon-yellow) !important;
+    color: black !important;
+  }
+
+  // Input is technically a sibling but hidden (display:none), so :first-of-type works for the button?
+  // HTML: button, input, button.
+  // The input is display:none, but it exists in DOM.
+  // Let's rely on class or specific selection if possible?
+  // We don't have specific classes on them beyond mat attributes.
+  // Actually, Upload has (click)="fileInput.click()".
+  // Let's use :nth-of-type.
+
+  // Download Button
+  button:last-of-type {
+    --mdc-filled-button-container-color: var(--neon-pink) !important;
+    --mdc-filled-button-label-text-color: white !important;
+    background-color: var(--neon-pink) !important;
+    color: white !important;
+  }
+}
+
+/* Custom Scrollbar for Webkit */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #000;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #333;
+  border: 1px solid var(--neon-green, #39ff14);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--neon-green, #39ff14);
+}
+
+@media (max-width: 768px) {
+  .content {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    overflow-y: auto;
+  }
+
+  .controls-panel {
+    border-right: none;
+    border-bottom: 2px solid var(--neon-green, #39ff14);
+    padding: 1rem;
+  }
 }

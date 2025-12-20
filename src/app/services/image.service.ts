@@ -78,8 +78,10 @@ export class ImageService {
    * @param imageUrl The source image data URL
    * @param targetWidth The desired width in pixels (resolution)
    * @param colorCount Number of colors to keep (approximate for K-means or palette reduction)
+   * @param palette Optional fixed palette to use (array of [r,g,b] arrays)
+   * @param fisheyeStrength Strength of fisheye effect (0-100), 0 to disable
    */
-  async pixelate(imageUrl: string, targetWidth: number, colorCount: number): Promise<string> {
+  async pixelate(imageUrl: string, targetWidth: number, colorCount: number, palette?: number[][], fisheyeStrength: number = 0): Promise<string> {
     const img = await this.loadImage(imageUrl);
     const originalWidth = img.width;
     const originalHeight = img.height;
@@ -101,6 +103,23 @@ export class ImageService {
     // Disable smoothing to get sharp edges when scaling up
     ctx.imageSmoothingEnabled = false;
 
+    // PRE-PROCESSING: Apply Fisheye to a temporary canvas of original size if enabled
+    let sourceImage: CanvasImageSource = img;
+
+    if (fisheyeStrength > 0) {
+      const fisheyeCanvas = document.createElement('canvas');
+      fisheyeCanvas.width = originalWidth;
+      fisheyeCanvas.height = originalHeight;
+      const fCtx = fisheyeCanvas.getContext('2d', { willReadFrequently: true });
+      if (fCtx) {
+        fCtx.drawImage(img, 0, 0);
+        const imgData = fCtx.getImageData(0, 0, originalWidth, originalHeight);
+        this.applyFisheye(imgData, fisheyeStrength);
+        fCtx.putImageData(imgData, 0, 0);
+        sourceImage = fisheyeCanvas;
+      }
+    }
+
     // 2. Creates a temporary small canvas for processing
     const smallCanvas = document.createElement('canvas');
     smallCanvas.width = smallWidth;
@@ -109,12 +128,16 @@ export class ImageService {
     if (!smallCtx) throw new Error('Small Canvas context not available');
 
     // Draw image downscaled to the small canvas
-    smallCtx.drawImage(img, 0, 0, smallWidth, smallHeight);
+    smallCtx.drawImage(sourceImage, 0, 0, smallWidth, smallHeight);
 
     // 3. Color Quantization on the small image (faster)
     const imageData = smallCtx.getImageData(0, 0, smallWidth, smallHeight);
     const data = imageData.data;
-    this.quantizeColors(data, colorCount);
+    if (palette) {
+      this.applyPalette(data, palette);
+    } else {
+      this.quantizeColors(data, colorCount);
+    }
     smallCtx.putImageData(imageData, 0, 0);
 
     // 4. Draw the small processed image back onto the large canvas, scaling it up
@@ -131,6 +154,156 @@ export class ImageService {
       img.onerror = reject;
       img.src = src;
     });
+  }
+
+  /**
+   * Applies Fisheye distortion to the ImageData using a polynomial barrel distortion model.
+   * Includes Bilinear Interpolation for quality.
+   */
+  private applyFisheye(imageData: ImageData, strength: number) {
+    if (strength <= 0) return;
+
+    const width = imageData.width;
+    const height = imageData.height;
+    const data = imageData.data;
+    const sourceData = new Uint8ClampedArray(data);
+
+    const cx = width / 2;
+    const cy = height / 2;
+
+    // strength 0-100.
+    // k should be around 0.5 to 1.0 for strong but reasonable distortion.
+    // iPhone 0.5x style is wide but not crazy sphere.
+    // Let's map 100 -> k=0.6. 50 -> k=0.3.
+    const k = (strength / 100) * 0.8;
+
+    // Pre-calculate scaling factor to keep corners or edges within bounds or just fill frame?
+    // If we want to fill the frame (Zoom IN to cover black borders), we map Dest(Edge) to Src(Edge).
+    // dest_r = 1.0 -> src_r = 1.0.
+    // formula: r_src = r_dest * correction.
+    // correction = (1 + k * r_dest^2)
+    // To fix corner: scale = 1 / (1 + k * 1^2)? No r is max 1.414.
+    // Let's fix the shorter side (1.0) to match?
+    // Or just simple Barrel without zoom (shows black borders) -> User might like "0.5x" field of view look?
+    // Usually "iPhone 0.5x" fills the screen.
+    // So we should scale so that the image fills the frame.
+    // We map NormRadius=1 (Edge) to NormRadius=1 (Edge).
+    // src_r(1) = 1 * (1 + k).
+    // We want this to be 1. So we divide by (1 + k).
+
+    const scale = 1 / (1 + k);
+
+    for (let y = 0; y < height; y++) {
+      // Normalize to -1..1 respecting aspect ratio? 
+      // Usually circular fisheye operates on normalized radius.
+      const ny = (y - cy) / cy;
+
+      for (let x = 0; x < width; x++) {
+        const nx = (x - cx) / cx; // Aspect ratio stretch?
+        // To be simpler, let's treat coordinates relative to diagonal or just independent?
+        // Standard geometric: r = sqrt(nx^2 + ny^2).
+        // Since we divide by aspect ratio dimensions separately, this forms an oval if we aren't careful.
+        // But (x-cx)/cx scales x to -1..1. (y-cy)/cy scales y to -1..1.
+        // This fills the rectangle.
+
+        const r = Math.sqrt(nx * nx + ny * ny);
+
+        if (r === 0) continue;
+
+        // Barrel Distortion Formula
+        // r_src = r * (1 + k * r^2)
+        // And apply the scaling to fit frame
+        const r_src = (r * (1 + k * r * r)) * scale;
+
+        // Map back to ny/nx proportionality
+        // new_ny = ny * (r_src / r)
+        const factor = r_src / r;
+
+        const srcNy = ny * factor;
+        const srcNx = nx * factor;
+
+        // Map to pixel coords
+        const srcX = (srcNx * cx) + cx;
+        const srcY = (srcNy * cy) + cy;
+
+        // Bilinear Interpolation
+        const x0 = Math.floor(srcX);
+        const x1 = x0 + 1;
+        const y0 = Math.floor(srcY);
+        const y1 = y0 + 1;
+
+        // Check bounds
+        if (x0 >= 0 && x1 < width && y0 >= 0 && y1 < height) {
+          const wx = srcX - x0;
+          const wy = srcY - y0;
+
+          const i00 = (y0 * width + x0) * 4;
+          const i10 = (y0 * width + x1) * 4;
+          const i01 = (y1 * width + x0) * 4;
+          const i11 = (y1 * width + x1) * 4;
+
+          const destIdx = (y * width + x) * 4;
+
+          for (let c = 0; c < 3; c++) {
+            const val =
+              (sourceData[i00 + c] * (1 - wx) * (1 - wy)) +
+              (sourceData[i10 + c] * wx * (1 - wy)) +
+              (sourceData[i01 + c] * (1 - wx) * wy) +
+              (sourceData[i11 + c] * wx * wy);
+
+            data[destIdx + c] = val;
+          }
+          data[destIdx + 3] = 255; // Alpha
+        } else {
+          // Out of bounds - transparency or clamp?
+          // Transparency is safer for logic, though "filling frame" should prevent most.
+          // Due to aspect ratio differences in 'r', corners might still clip.
+          // Let's just clamp to edge?
+          // Clamping repeats edge pixels - good for "filling".
+          // Or Mirror?
+          // Let's use transparency for now, or Clamp.
+          // Clamp is better than black/transparent for "0.5x" feel usually.
+
+          const clampX = Math.max(0, Math.min(width - 1, srcX));
+          const clampY = Math.max(0, Math.min(height - 1, srcY));
+          const idx = (Math.round(clampY) * width + Math.round(clampX)) * 4;
+          const destIdx = (y * width + x) * 4;
+
+          data[destIdx] = sourceData[idx];
+          data[destIdx + 1] = sourceData[idx + 1];
+          data[destIdx + 2] = sourceData[idx + 2];
+          data[destIdx + 3] = 255;
+        }
+      }
+    }
+  }
+
+  /**
+   * Applies a fixed palette to the image data
+   */
+  private applyPalette(data: Uint8ClampedArray, palette: number[][]) {
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] < 128) continue; // Transparency check
+
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+
+      let minDist = Infinity;
+      let bestColor = palette[0];
+
+      for (const color of palette) {
+        const dist = (r - color[0]) ** 2 + (g - color[1]) ** 2 + (b - color[2]) ** 2;
+        if (dist < minDist) {
+          minDist = dist;
+          bestColor = color;
+        }
+      }
+
+      data[i] = bestColor[0];
+      data[i + 1] = bestColor[1];
+      data[i + 2] = bestColor[2];
+    }
   }
 
   /**
