@@ -9,9 +9,6 @@
   </div>
 
   <mat-toolbar color="primary" class="toolbar">
-    <button mat-icon-button class="mobile-only" (click)="drawer.toggle()">
-      <img src="assets/icons/menu.svg" class="pixel-icon" alt="Menu">
-    </button>
     <span>Pixel Art Converter</span>
     <span class="spacer"></span>
     <button mat-icon-button (click)="fileInput.click()">
@@ -22,11 +19,15 @@
   </mat-toolbar>
 
   <mat-sidenav-container class="sidenav-container">
-    <mat-sidenav #drawer mode="over" position="end" class="settings-drawer">
+    <mat-sidenav #drawer mode="over" position="start" class="settings-drawer">
       <ng-container *ngTemplateOutlet="controlsTemplate"></ng-container>
     </mat-sidenav>
 
     <mat-sidenav-content class="sidenav-content">
+      <button mat-fab class="fab-settings mobile-only" (click)="drawer.toggle()">
+        <img src="assets/icons/settings.svg" class="pixel-icon" alt="Settings">
+      </button>
+
       <div class="main-layout">
         <!-- Desktop sidebar -->
         <aside class="desktop-sidebar desktop-only" *ngIf="originalImage()">

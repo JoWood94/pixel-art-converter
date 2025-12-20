@@ -200,55 +200,77 @@ export class ImageService {
     const data = imageData.data;
     const backup = new Uint8ClampedArray(data);
 
-    // RGB shift and horizontal displacement
-    const maxShift = (strength / 100) * (width * 0.05);
+    // 1. Horizontal Segment Displacement (Jumps)
+    // Create random jumps for certain Y-ranges
+    const numJumps = Math.floor((strength / 100) * 10) + 2;
+    for (let i = 0; i < numJumps; i++) {
+      if (Math.random() < 0.5) continue;
+
+      const startY = Math.floor(Math.random() * height);
+      const jumpHeight = Math.floor(Math.random() * (height * 0.1 * (strength / 100))) + 1;
+      const displacement = Math.floor((Math.random() - 0.5) * (width * 0.1 * (strength / 100)));
+
+      for (let y = startY; y < Math.min(height, startY + jumpHeight); y++) {
+        for (let x = 0; x < width; x++) {
+          const destIdx = (y * width + x) * 4;
+          const srcX = (x + displacement + width) % width;
+          const srcIdx = (y * width + srcX) * 4;
+
+          data[destIdx] = backup[srcIdx];
+          data[destIdx + 1] = backup[srcIdx + 1];
+          data[destIdx + 2] = backup[srcIdx + 2];
+        }
+      }
+    }
+
+    // 2. Scanline Overlay & RGB Shift
+    // We apply this row by row. Higher strength = more distortion
+    const rgbShift = (strength / 100) * (width * 0.02);
+    const scanlineFrequency = 2; // Every 2 pixels
+    const scanlineDarkness = 0.85 - (strength / 200); // Darker with more strength
 
     for (let y = 0; y < height; y++) {
-      // Horizontal displacement for some scanlines
-      let lineDisplacement = 0;
-      if (Math.random() < (strength / 100) * 0.3) {
-        lineDisplacement = Math.floor((Math.random() - 0.5) * maxShift);
-      }
+      const isScanline = y % scanlineFrequency === 0;
 
       for (let x = 0; x < width; x++) {
         const idx = (y * width + x) * 4;
 
-        // RGB Shift logic
-        const rShift = Math.floor((Math.random() - 0.5) * (maxShift * 0.5));
-        const gShift = lineDisplacement;
-        const bShift = -lineDisplacement;
+        // RGB Shift samples
+        const rx = Math.max(0, Math.min(width - 1, Math.floor(x - rgbShift * Math.random())));
+        const gx = x;
+        const bx = Math.max(0, Math.min(width - 1, Math.floor(x + rgbShift * Math.random())));
 
-        const rx = Math.max(0, Math.min(width - 1, x + rShift));
-        const gx = Math.max(0, Math.min(width - 1, x + gShift));
-        const bx = Math.max(0, Math.min(width - 1, x + bShift));
+        data[idx] = backup[(y * width + rx) * 4];
+        data[idx + 1] = backup[(y * width + gx) * 4 + 1];
+        data[idx + 2] = backup[(y * width + bx) * 4 + 2];
 
-        data[idx] = backup[(y * width + rx) * 4];     // Red
-        data[idx + 1] = backup[(y * width + gx) * 4 + 1]; // Green
-        data[idx + 2] = backup[(y * width + bx) * 4 + 2]; // Blue
+        // Apply Scanline darkening
+        if (isScanline) {
+          data[idx] *= scanlineDarkness;
+          data[idx + 1] *= scanlineDarkness;
+          data[idx + 2] *= scanlineDarkness;
+        }
       }
     }
 
-    // Extra: random color blocks (rectangles)
-    const blockCount = Math.floor((strength / 100) * 10);
-    for (let i = 0; i < blockCount; i++) {
-      const bx = Math.floor(Math.random() * width);
-      const by = Math.floor(Math.random() * height);
-      const bw = Math.floor(Math.random() * (width * 0.2));
-      const bh = Math.floor(Math.random() * (height * 0.05));
+    // 3. Interrupted Scanlines (Local noise/offset)
+    const numInterruptions = Math.floor((strength / 100) * 15);
+    for (let i = 0; i < numInterruptions; i++) {
+      const iy = Math.floor(Math.random() * height);
+      const ix = Math.floor(Math.random() * width);
+      const iw = Math.floor(Math.random() * (width * 0.4));
 
-      const r = Math.random() < 0.5 ? 255 : 0;
-      const g = Math.random() < 0.5 ? 255 : 0;
-      const b = Math.random() < 0.5 ? 255 : 0;
+      const segmentShift = Math.floor((Math.random() - 0.5) * (width * 0.05));
 
-      for (let y = by; y < Math.min(height, by + bh); y++) {
-        for (let x = bx; x < Math.min(width, bx + bw); x++) {
-          const idx = (y * width + x) * 4;
-          if (Math.random() > 0.5) {
-            data[idx] = r;
-            data[idx + 1] = g;
-            data[idx + 2] = b;
-          }
-        }
+      for (let x = ix; x < Math.min(width, ix + iw); x++) {
+        const idx = (iy * width + x) * 4;
+        const srcX = Math.max(0, Math.min(width - 1, x + segmentShift));
+        const srcIdx = (iy * width + srcX) * 4;
+
+        // Mix some noise or just shift
+        data[idx] = backup[srcIdx];
+        data[idx + 1] = backup[srcIdx + 1];
+        data[idx + 2] = backup[srcIdx + 2];
       }
     }
   }

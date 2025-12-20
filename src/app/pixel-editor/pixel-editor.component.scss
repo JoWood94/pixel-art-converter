@@ -31,11 +31,35 @@
 .settings-drawer {
   width: 300px;
   background: #000 !important;
-  border-left: 2px solid var(--neon-green, #39ff14) !important;
+  border-right: 2px solid var(--neon-green, #39ff14) !important;
+  border-left: none !important;
 
   .controls-panel {
     border-right: none;
     height: 100%;
+  }
+}
+
+.fab-settings {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1000;
+  background-color: var(--neon-yellow) !important;
+  color: black !important;
+  border-radius: 0 !important; // Square pixel art style
+  border: 2px solid black !important;
+  box-shadow: 4px 4px 0px rgba(0, 0, 0, 1),
+    0 0 15px rgba(255, 255, 0, 0.3) !important;
+
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px rgba(0, 0, 0, 1) !important;
+  }
+
+  .pixel-icon {
+    width: 28px;
+    height: 28px;
   }
 }
 
