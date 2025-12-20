@@ -89,7 +89,6 @@ body {
     min-width: 24px;
     min-height: 24px;
     image-rendering: pixelated;
-    vertical-align: middle;
     object-fit: contain;
     display: block;
 
@@ -112,6 +111,8 @@ body {
     align-items: center !important;
     justify-content: center !important;
     gap: 8px;
+    padding: 0 16px !important;
+    height: 44px !important;
 
     .mdc-button__label {
         display: flex;
@@ -120,9 +121,25 @@ body {
     }
 }
 
-.mat-mdc-raised-button {
-    height: 44px !important;
-    padding: 0 16px !important;
+.mat-mdc-icon-button {
+    width: 40px !important;
+    padding: 8px !important;
+
+    .pixel-icon {
+        margin-right: 0;
+    }
+}
+
+/* Custom Toggle States */
+.button-off {
+    --mdc-protected-button-container-color: #000000 !important;
+    --mdc-protected-button-label-text-color: #ffffff !important;
+    border: 1px solid #333 !important;
+
+    .pixel-icon {
+        filter: grayscale(1) brightness(1.5);
+        opacity: 0.7;
+    }
 }
 
 /* Drag and Drop Overlay */

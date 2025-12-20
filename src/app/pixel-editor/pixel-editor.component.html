@@ -30,8 +30,8 @@
 
           <!-- Pixelation Mode Toggle -->
           <div class="gameboy-toggle-container">
-            <button mat-raised-button [color]="pixelationEnabled() ? 'primary' : ''" (click)="togglePixelation()"
-              class="gameboy-button">
+            <button mat-raised-button [color]="pixelationEnabled() ? 'primary' : ''"
+              [class.button-off]="!pixelationEnabled()" (click)="togglePixelation()" class="gameboy-button">
               <img src="assets/icons/pixel_grid.png" class="pixel-icon" alt="Pixel Mode">
               Pixel Mode: {{pixelationEnabled() ? 'ON' : 'OFF'}}
             </button>
@@ -53,8 +53,8 @@
 
           <!-- Gameboy Mode Toggle -->
           <div class="gameboy-toggle-container">
-            <button mat-raised-button [color]="gameboyMode() ? 'primary' : ''" (click)="toggleGameboyMode()"
-              class="gameboy-button">
+            <button mat-raised-button [color]="gameboyMode() ? 'primary' : ''" [class.button-off]="!gameboyMode()"
+              (click)="toggleGameboyMode()" class="gameboy-button">
               <img src="assets/icons/gameboy.png" class="pixel-icon" alt="Gameboy Mode">
               Gameboy Mode: {{gameboyMode() ? 'ON' : 'OFF'}}
             </button>
@@ -63,8 +63,8 @@
           <!-- Fisheye Mode -->
           <div class="control-group">
             <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
-              <button mat-raised-button [color]="fisheyeEnabled() ? 'accent' : ''" (click)="toggleFisheye()"
-                class="gameboy-button">
+              <button mat-raised-button [color]="fisheyeEnabled() ? 'accent' : ''"
+                [class.button-off]="!fisheyeEnabled()" (click)="toggleFisheye()" class="gameboy-button">
                 <img src="assets/icons/fisheye.png" class="pixel-icon" alt="Fisheye Mode">
                 Fisheye Filter: {{fisheyeEnabled() ? 'ON' : 'OFF'}}
               </button>
@@ -81,8 +81,8 @@
           <!-- 3D Filter Mode -->
           <div class="control-group">
             <div class="gameboy-toggle-container" style="margin-top: 0; margin-bottom: 0.5rem;">
-              <button mat-raised-button [color]="anaglyphEnabled() ? 'accent' : ''" (click)="toggleAnaglyph()"
-                class="gameboy-button">
+              <button mat-raised-button [color]="anaglyphEnabled() ? 'accent' : ''"
+                [class.button-off]="!anaglyphEnabled()" (click)="toggleAnaglyph()" class="gameboy-button">
                 <img src="assets/icons/3d_glasses.png" class="pixel-icon" alt="3D Mode">
                 3D Filter: {{anaglyphEnabled() ? 'ON' : 'OFF'}}
               </button>
