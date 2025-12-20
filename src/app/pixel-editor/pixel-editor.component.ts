@@ -129,6 +129,9 @@ export class PixelEditorComponent {
 
   private async handleFile(file: File) {
     this.isProcessing.set(true);
+    // Clear old image state to ensure "overwrite" perception
+    this.processedImage.set(null);
+
     try {
       const url = await this.imageService.processFile(file);
       this.rawOriginalImage.set(url);

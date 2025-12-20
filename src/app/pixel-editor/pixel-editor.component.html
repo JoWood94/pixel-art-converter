@@ -1,5 +1,13 @@
-<div class="editor-container drop-zone" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)"
-  (drop)="onDrop($event)" [class.dragover]="isDragging()">
+<div class="editor-container" (dragover)="onDragOver($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)">
+
+  <!-- Global Drop Overlay -->
+  <div class="drop-overlay" *ngIf="isDragging()">
+    <div class="drop-message">
+      <img src="assets/icons/upload.svg" class="pixel-icon large-icon" alt="Upload">
+      <p>DROP TO REPIXELATE</p>
+    </div>
+  </div>
+
   <mat-toolbar color="primary" class="toolbar">
     <span>Pixel Art Converter</span>
     <span class="spacer"></span>

@@ -125,23 +125,52 @@ body {
     padding: 0 16px !important;
 }
 
-.mat-mdc-icon-button {
-    padding: 8px !important;
+/* Drag and Drop Overlay */
+.drop-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 8px dashed var(--neon-green);
+    pointer-events: none;
+    animation: pulse 2s infinite;
 
-    .pixel-icon {
-        margin-right: 0;
+    .drop-message {
+        text-align: center;
+        color: var(--neon-green);
+        font-family: 'VT323', monospace;
+        font-size: 2.5rem;
+        text-shadow: 0 0 10px var(--neon-green);
+
+        .large-icon {
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 0 10px var(--neon-green));
+            margin-right: 0;
+        }
     }
 }
 
-/* Drag and Drop styles */
-.drop-zone {
-    border: 4px dashed var(--neon-green);
-    transition: all 0.3s ease;
+@keyframes pulse {
+    0% {
+        opacity: 0.8;
+        border-color: var(--neon-green);
+    }
 
-    &.dragover {
-        background: rgba(57, 255, 20, 0.1);
-        transform: scale(1.01);
+    50% {
+        opacity: 1;
         border-color: var(--neon-yellow);
+    }
+
+    100% {
+        opacity: 0.8;
+        border-color: var(--neon-green);
     }
 }
 
